@@ -2,6 +2,7 @@
 
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![CI](https://github.com/GabrielPVCau/enterprise-rag-sql-copilot-lgpd/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielPVCau/enterprise-rag-sql-copilot-lgpd/actions/workflows/ci.yml)
 [![LGPD Compliant](https://img.shields.io/badge/LGPD-Zero%20PII%20Leakage-22c55e)](#guardrails-de-privacidade-lgpd)
 [![License: MIT](https://img.shields.io/badge/License-MIT-slate)](./LICENSE)
 
@@ -11,7 +12,7 @@
 
 ## Por que este projeto existe?
 
-Em projetos reais de **Arquitetura de Soluções e Pré-Vendas Técnicas de IA**, o principal bloqueador para aprovação de PoCs em empresas médias e grandes não é a qualidade do prompt — são **4 riscos corporativos**:
+Em projetos reais de **Engenharia de Software e IA Generativa em Produção**, o principal bloqueador para colocar sistemas com LLMs no ar em empresas médias e grandes não é a qualidade do prompt — são **4 riscos corporativos**:
 
 1. **Vazamento de Dados Sensíveis (LGPD):** envio acidental de CPF, CNPJ, e-mails, telefones ou dados financeiros para APIs externas de LLMs.
 2. **Acesso Indevido a Dados Estruturados:** um analista operacional consultar tabelas financeiras ou executar `DROP`/`DELETE` via agente NL-to-SQL.
@@ -69,8 +70,8 @@ flowchart LR
 
 ### 1. Localmente (Python 3.11+)
 ```bash
-git clone https://github.com/GabrielPVCau/enterprise-rag-lgpd-guardrails.git
-cd enterprise-rag-lgpd-guardrails
+git clone https://github.com/GabrielPVCau/enterprise-rag-sql-copilot-lgpd.git
+cd enterprise-rag-sql-copilot-lgpd
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
@@ -122,7 +123,7 @@ pytest -v
 ## Estrutura do Projeto
 
 ```text
-enterprise-rag-lgpd-guardrails/
+enterprise-rag-sql-copilot-lgpd/
 ├── app/
 │   ├── guardrails.py       # Mascaramento LGPD (CPF, CNPJ, Email, Tel, Cartão) + Anti-Injection
 │   ├── rbac.py             # Políticas Least-Privilege (analyst, manager, executive)
@@ -146,5 +147,5 @@ enterprise-rag-lgpd-guardrails/
 
 ## Autor
 
-**Gabriel Cau** — Arquiteto de Soluções & Pré-Vendas Técnicas (IA, Cloud & APIs)  
+**Gabriel Cau** — Engenheiro de Software & IA Generativa (Python, RAG, Agentes de IA, MCP, Azure OpenAI, Copilot Studio & Power Platform)  
 [LinkedIn](https://www.linkedin.com/in/gabrielcau/) · [GitHub](https://github.com/GabrielPVCau)
