@@ -10,7 +10,6 @@ from pathlib import Path
 from app.guardrails import mask_pii
 from app.rbac import RolePolicy
 
-
 FORBIDDEN_SQL = re.compile(
     r"\b(DROP|DELETE|UPDATE|INSERT|ALTER|TRUNCATE|ATTACH|PRAGMA|CREATE|REPLACE)\b",
     re.IGNORECASE,

@@ -9,7 +9,6 @@ from pathlib import Path
 
 from app.guardrails import verify_zero_pii_leakage
 
-
 # Reference FinOps pricing (USD per 1M tokens — conservative enterprise blend)
 INPUT_COST_PER_1M = 0.30
 OUTPUT_COST_PER_1M = 1.20
