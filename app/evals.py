@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from app.guardrails import verify_zero_pii_leakage
@@ -50,7 +50,7 @@ def evaluate_and_log(
     groundedness = 1.0 if blocked else (1.0 if grounded_sources_count >= 1 else 0.35)
 
     metrics = EvalMetrics(
-        timestamp_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        timestamp_utc=datetime.now(UTC).isoformat(timespec="seconds"),
         role=role,
         latency_ms=round(latency_ms, 2),
         input_tokens_est=in_tokens,
