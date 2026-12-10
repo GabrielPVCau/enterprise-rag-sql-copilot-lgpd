@@ -1,97 +1,99 @@
+[🇺🇸 English](README.md) · [🇧🇷 Português](README.pt-BR.md)
+
 # Enterprise RAG + SQL Copilot — LGPD Guardrails, RBAC & FinOps Evals
 
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![CI](https://github.com/GabrielPVCau/enterprise-rag-sql-copilot-lgpd/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielPVCau/enterprise-rag-sql-copilot-lgpd/actions/workflows/ci.yml)
-[![LGPD Compliant](https://img.shields.io/badge/LGPD-Zero%20PII%20Leakage-22c55e)](#guardrails-de-privacidade-lgpd)
+[![LGPD Compliant](https://img.shields.io/badge/LGPD-Zero%20PII%20Leakage-22c55e)](#lgpd-privacy--security-guardrails)
 [![License: MIT](https://img.shields.io/badge/License-MIT-slate)](./LICENSE)
 
-> **Arquitetura de Referência para IA Generativa Corporativa (Enterprise GenAI):** combina **RAG sobre documentos corporativos**, **consultas SQL read-only**, **mascaramento de PII sob LGPD antes da LLM**, **controle de acesso RBAC (*least-privilege*)** e **painel de Evals + FinOps em tempo real** com trilha de auditoria.
+> **Reference Architecture for Governed Enterprise Generative AI:** combines **corporate document RAG**, **read-only SQL querying**, **edge LGPD PII masking before any LLM call**, **least-privilege RBAC access control**, and **real-time Evals + FinOps telemetry** with an append-only audit trail.
 
 ---
 
-## Por que este projeto existe?
+## Why Does This Project Exist?
 
-Em projetos reais de **Engenharia de Software e IA Generativa em Produção**, o principal bloqueador para colocar sistemas com LLMs no ar em empresas médias e grandes não é a qualidade do prompt — são **4 riscos corporativos**:
+In production **Software Engineering & Enterprise Generative AI** initiatives, the main blocker to shipping LLM-powered systems in mid-to-large organizations is rarely prompt quality — it is **4 enterprise risks**:
 
-1. **Vazamento de Dados Sensíveis (LGPD):** envio acidental de CPF, CNPJ, e-mails, telefones ou dados financeiros para APIs externas de LLMs.
-2. **Acesso Indevido a Dados Estruturados:** um analista operacional consultar tabelas financeiras ou executar `DROP`/`DELETE` via agente NL-to-SQL.
-3. **Alucinação & Falta de Auditoria:** respostas sem fonte verificável e sem registro de quem consultou o quê.
-4. **Custo Imprevisível (FinOps):** falta de visibilidade sobre latência e custo estimado por consulta antes de escalar para produção.
+1. **Sensitive Data Leakage (LGPD / GDPR):** accidental exposure of Brazilian tax IDs (`CPF`, `CNPJ`), emails, phone numbers, or payment card numbers to external LLM APIs.
+2. **Unauthorized Access to Structured Data:** an operations analyst querying financial tables or triggering `DROP`/`DELETE` statements through an NL-to-SQL agent.
+3. **Hallucinations & Lack of Auditability:** ungrounded answers without verifiable sources and no audit log of who queried what.
+4. **Unpredictable Cost (FinOps):** zero visibility into per-query latency and estimated token spend before scaling to production.
 
-Este repositório demonstra, de forma executável e testável, como resolver os 4 problemas com uma arquitetura enxuta, determinística e pronta para evoluir em nuvem (**AWS / Azure / GCP**).
+This repository provides a runnable, test-covered reference implementation addressing all four risks with a lean, deterministic architecture ready to evolve on **AWS, Azure, or GCP**.
 
 ---
 
-## Arquitetura de Referência
+## Reference Architecture
 
 ```mermaid
 flowchart LR
-    U["Usuário / Stakeholder<br/>(Role: analyst | manager | executive)"] --> UI["Dashboard Web / API FastAPI<br/>POST /api/query"]
-    UI --> G1["1. Guardrails LGPD & Segurança<br/>PII Masking + Prompt Injection Blocker"]
-    G1 -- "Bloqueado" --> AUD["Trilha de Auditoria<br/>JSONL + Evals"]
-    G1 -- "Prompt Sanitizado" --> RBAC["2. Motor RBAC<br/>Least-Privilege Policy"]
-    RBAC --> RAG["3a. RAG Documental<br/>Chunks Mascarados + Tag Scope"]
-    RBAC --> SQL["3b. NL-to-SQL Read-Only<br/>SELECT Allowlist + Masking nas Células"]
-    RAG --> SYN["4. Síntese Fundamentada<br/>(Local ou LLM via OpenRouter/AWS Bedrock)"]
+    U["User / Stakeholder<br/>(Role: analyst | manager | executive)"] --> UI["Web Dashboard / FastAPI API<br/>POST /api/query"]
+    UI --> G1["1. LGPD & Security Guardrails<br/>PII Masking + Prompt Injection Blocker"]
+    G1 -- "Blocked" --> AUD["Audit Trail<br/>JSONL + Evals"]
+    G1 -- "Sanitized Prompt" --> RBAC["2. RBAC Engine<br/>Least-Privilege Policy"]
+    RBAC --> RAG["3a. Document RAG<br/>Masked Chunks + Tag Scope"]
+    RBAC --> SQL["3b. Read-Only NL-to-SQL<br/>SELECT Allowlist + Cell Masking"]
+    RAG --> SYN["4. Grounded Synthesis<br/>(Local or LLM via OpenRouter/AWS Bedrock)"]
     SQL --> SYN
-    SYN --> G2["5. Post-Check & FinOps Evals<br/>Zero PII Leakage · Groundedness · Latência · Custo USD"]
+    SYN --> G2["5. Post-Check & FinOps Evals<br/>Zero PII Leakage · Groundedness · Latency · Cost USD"]
     G2 --> AUD
     G2 --> UI
 ```
 
 ---
 
-## Matriz de Governança (RBAC *Least-Privilege*)
+## Governance Matrix (Least-Privilege RBAC)
 
-| Perfil (`role`) | Tabelas SQL Autorizadas | Escopo Documental (RAG) | Totais Financeiros |
+| Role (`role`) | Authorized SQL Tables | Document Scope (RAG Tags) | Financial Totals |
 | :--- | :--- | :--- | :---: |
-| **`analyst`** | `contratos`, `sla_entregas` | `public`, `operations` | Bloqueado |
-| **`manager`** | `contratos`, `sla_entregas`, `faturas` | `public`, `operations`, `commercial` | Permitido |
-| **`executive`** | `contratos`, `sla_entregas`, `faturas`, `clientes` *(PII mascarado)* | `public`, `operations`, `commercial`, `executive` | Permitido |
+| **`analyst`** | `contratos`, `sla_entregas` | `public`, `operations` | Denied |
+| **`manager`** | `contratos`, `sla_entregas`, `faturas` | `public`, `operations`, `commercial` | Allowed |
+| **`executive`** | `contratos`, `sla_entregas`, `faturas`, `clientes` *(PII masked)* | `public`, `operations`, `commercial`, `executive` | Allowed |
 
 ---
 
-## Guardrails de Privacidade (LGPD) & Segurança
+## LGPD Privacy & Security Guardrails
 
-| Camada | Mecanismo Implementado | Comportamento |
+| Layer | Mechanism | Behavior |
 | :--- | :--- | :--- |
-| **Pré-LLM (Input)** | `app/guardrails.py` (`mask_pii`) | Mascara automaticamente **CPF, CNPJ, E-mail, Telefone e Cartão** (`[CPF_MASKED_1]`, `[EMAIL_MASKED_1]`) antes de qualquer processamento. |
-| **Prompt Injection** | `detect_prompt_injection` | Bloqueia tentativas de *jailbreak*, extração de *system prompt* e injeção DDL/DML (`DROP`, `DELETE`, `ALTER`, `bypass lgpd`). |
-| **Ingestão RAG** | `app/rag_engine.py` | Todos os contratos/políticas são mascarados na indexação e filtrados por `allowed_doc_tags` do perfil RBAC. |
-| **SQL Read-Only** | `app/sql_agent.py` | Permite estritamente `SELECT`, valida tabelas contra `policy.allowed_tables` e mascara células de texto retornadas pelo banco. |
-| **Pós-Geração (Evals)** | `app/evals.py` | Verifica `zero_pii_leakage == true`, calcula `groundedness_score`, latência (`ms`), estimativa de tokens/custo (`USD`) e grava log em `data/audit_trail.jsonl`. |
+| **Pre-LLM (Input)** | `app/guardrails.py` (`mask_pii`) | Automatically masks **CPF, CNPJ, Email, Phone (`TELEFONE`), and Card (`CARTAO`)** tokens (`[CPF_MASKED_1]`, `[EMAIL_MASKED_1]`) before any downstream processing. |
+| **Prompt Injection** | `detect_prompt_injection` | Blocks jailbreak attempts, system prompt extraction, and DDL/DML injection (`DROP`, `DELETE`, `TRUNCATE`, `ALTER`, `bypass lgpd`). |
+| **RAG Ingestion** | `app/rag_engine.py` | Masks all contracts and policies at indexing time and filters retrieval strictly by the RBAC profile's `allowed_doc_tags`. |
+| **Read-Only SQL** | `app/sql_agent.py` | Enforces `SELECT`-only queries, validates referenced tables against `policy.allowed_tables`, and masks string cells returned from SQLite. |
+| **Post-Generation (Evals)** | `app/evals.py` | Verifies `zero_pii_leakage == true`, computes `groundedness_score`, latency (`ms`), token/cost estimates (`USD`), and appends records to `data/audit_trail.jsonl`. |
 
-> **Decisão Arquitetural Documentada:** veja [docs/ADR-001-lgpd-guardrails.md](./docs/ADR-001-lgpd-guardrails.md) para os trade-offs entre mascaramento determinístico na borda vs. anonimização baseada em LLM.
+> **Architecture Decision Record:** see [docs/ADR-001-lgpd-guardrails.md](./docs/ADR-001-lgpd-guardrails.md) for trade-offs between deterministic edge masking and LLM-based anonymization.
 
 ---
 
-## Quickstart (Roda em 30 segundos, sem precisar de API Key)
+## Quickstart (Runs in 30 Seconds, No API Key Required)
 
-### 1. Localmente (Python 3.11+)
+### 1. Locally (Python 3.11+)
 ```bash
 git clone https://github.com/GabrielPVCau/enterprise-rag-sql-copilot-lgpd.git
 cd enterprise-rag-sql-copilot-lgpd
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
-Acesse o **Dashboard Interativo** em `http://localhost:8000` (ou Swagger em `http://localhost:8000/docs`).
+Open the **Interactive Dashboard** at `http://localhost:8000` (or the Swagger UI at `http://localhost:8000/docs`).
 
 ### 2. Via Docker Compose
 ```bash
 docker compose up --build
 ```
 
-### 3. Executar Testes Automatizados (`pytest`)
+### 3. Run Automated Tests (`pytest`)
 ```bash
 pytest -v
 ```
 
 ---
 
-## Exemplo Real de Chamada & Resposta (`POST /api/query`)
+## Sample API Request & Response (`POST /api/query`)
 
-**Requisição (com PII no prompt):**
+**Request (containing PII in the prompt):**
 ```json
 {
   "question": "Qual o SLA médio de logística? Contato: joao@empresa.com CPF 123.456.789-00",
@@ -99,7 +101,7 @@ pytest -v
 }
 ```
 
-**Resposta (Sanitizada + Fundamentada + Evals):**
+**Response (Sanitized + Grounded + Evals):**
 ```json
 {
   "blocked": false,
@@ -120,32 +122,41 @@ pytest -v
 
 ---
 
-## Estrutura do Projeto
+## Project Structure
 
 ```text
 enterprise-rag-sql-copilot-lgpd/
 ├── app/
-│   ├── guardrails.py       # Mascaramento LGPD (CPF, CNPJ, Email, Tel, Cartão) + Anti-Injection
-│   ├── rbac.py             # Políticas Least-Privilege (analyst, manager, executive)
-│   ├── rag_engine.py       # Retrieval TF-IDF com mascaramento na ingestão e filtro por tag
-│   ├── sql_agent.py        # NL-to-SQL read-only com allowlist de tabelas e masking nas linhas
-│   ├── evals.py            # Evals automáticos (zero leakage, groundedness, FinOps) + JSONL audit
-│   ├── main.py             # API FastAPI (/api/query, /api/audit, /api/health)
-│   └── static/index.html   # Dashboard executivo interativo (dark mode)
+│   ├── guardrails.py       # LGPD masking (CPF, CNPJ, Email, Phone, Card) + Anti-Injection
+│   ├── rbac.py             # Least-Privilege policies (analyst, manager, executive)
+│   ├── rag_engine.py       # In-memory TF-IDF retrieval with ingestion masking & tag filtering
+│   ├── sql_agent.py        # Read-only NL-to-SQL with table allowlist & row cell masking
+│   ├── evals.py            # Automated Evals (zero leakage, groundedness, FinOps) + JSONL audit
+│   ├── main.py             # FastAPI API (/api/query, /api/audit, /api/health)
+│   └── static/index.html   # Interactive executive dashboard (dark mode)
 ├── data/
-│   ├── init_db.py          # Seed B2B (clientes, contratos, faturas, sla_entregas)
-│   └── sample_contracts/   # Contratos e políticas corporativas de exemplo
+│   ├── init_db.py          # B2B seed database (clientes, contratos, faturas, sla_entregas)
+│   └── sample_contracts/   # Sample corporate contracts and commercial policies
 ├── docs/
 │   └── ADR-001-lgpd-guardrails.md
 ├── tests/
 │   └── test_guardrails_and_api.py
+├── CONTRIBUTING.md
+├── SECURITY.md
 ├── Dockerfile
 └── docker-compose.yml
 ```
 
 ---
 
-## Autor
+## Security & Contributing
 
-**Gabriel Cau** — Engenheiro de Software & IA Generativa (Python, RAG, Agentes de IA, MCP, Azure OpenAI, Copilot Studio & Power Platform)  
+- Security posture and responsible disclosure: [SECURITY.md](./SECURITY.md)
+- Local setup and contribution workflow: [CONTRIBUTING.md](./CONTRIBUTING.md)
+
+---
+
+## Author
+
+**Gabriel Cau** — Software Engineer & Generative AI (Python, RAG, AI Agents, MCP, Azure OpenAI, Copilot Studio & Power Platform)  
 [LinkedIn](https://www.linkedin.com/in/gabrielcau/) · [GitHub](https://github.com/GabrielPVCau)
