@@ -5,7 +5,6 @@ from fastapi.testclient import TestClient
 from app.guardrails import mask_pii, verify_zero_pii_leakage
 from app.main import app
 
-
 client = TestClient(app)
 
 

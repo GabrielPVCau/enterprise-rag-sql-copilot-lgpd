@@ -17,7 +17,6 @@ from app.rbac import get_policy
 from app.sql_agent import run_safe_sql
 from data.init_db import init_database
 
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 DOCS_DIR = DATA_DIR / "sample_contracts"
